@@ -1,3 +1,4 @@
+import { Select } from '../../components/common/Select';
 import React from 'react';
 
 interface ContactsManagerProps {
@@ -15,7 +16,7 @@ export default function ContactsManager({ contacts, setContacts, handleFileUploa
       
       {setSegment && (
         <div style={{ marginBottom: '16px' }}>
-          <select 
+          <Select 
             className="form-control" 
             value={segment} 
             onChange={(e) => setSegment(e.target.value)}
@@ -24,7 +25,7 @@ export default function ContactsManager({ contacts, setContacts, handleFileUploa
             <option value="recent">Recent Customers (Last 30 days)</option>
             <option value="active">Highly Active Users</option>
             <option value="custom">Custom List (Upload below)</option>
-          </select>
+          </Select>
         </div>
       )}
 

@@ -1,3 +1,4 @@
+import { Select } from '../components/common/Select';
 import React, { useState } from 'react';
 import { Send, CheckCircle2, ChevronRight, ChevronLeft } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
@@ -106,10 +107,10 @@ export default function VoiceCreateCampaignPage() {
                 </div>
                 <div className="form-group">
                   <label>Schedule</label>
-                  <select value={scheduleType} onChange={e => setScheduleType(e.target.value)} className="form-control">
+                  <Select value={scheduleType} onChange={e => setScheduleType(e.target.value)} className="form-control">
                     <option value="now">Call Immediately</option>
                     <option value="later">Schedule for Later</option>
-                  </select>
+                  </Select>
                 </div>
                 {scheduleType === 'later' && (
                   <div className="form-group">
@@ -125,11 +126,11 @@ export default function VoiceCreateCampaignPage() {
                 <h2 style={{ marginBottom: '24px' }}>Voice Provider Config</h2>
                 <div className="form-group">
                   <label>Select Provider</label>
-                  <select value={provider} onChange={e => setProvider(e.target.value)} className="form-control">
+                  <Select value={provider} onChange={e => setProvider(e.target.value)} className="form-control">
                     <option value="twilio">Twilio Voice</option>
                     <option value="vonage">Vonage Voice API</option>
                     <option value="fast2sms">Fast2SMS Voice</option>
-                  </select>
+                  </Select>
                 </div>
                 <div className="form-group">
                   <label>Configuration (JSON format)</label>
@@ -158,10 +159,10 @@ export default function VoiceCreateCampaignPage() {
                 <h2 style={{ marginBottom: '24px' }}>Broadcast Content</h2>
                 <div className="form-group">
                   <label>Voice Type</label>
-                  <select value={messageType} onChange={e => setMessageType(e.target.value as any)} className="form-control">
+                  <Select value={messageType} onChange={e => setMessageType(e.target.value as any)} className="form-control">
                     <option value="tts">Text-to-Speech (Robot Voice)</option>
                     <option value="audio">Pre-recorded Audio (MP3/WAV)</option>
-                  </select>
+                  </Select>
                 </div>
 
                 {messageType === 'tts' ? (

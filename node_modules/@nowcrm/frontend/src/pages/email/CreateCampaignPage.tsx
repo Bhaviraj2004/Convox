@@ -1,3 +1,4 @@
+import { Select } from '../../components/common/Select';
 import React, { useState } from 'react';
 import { Send, ChevronRight, ChevronLeft, Mail, CheckCircle2 } from 'lucide-react';
 import ContactSelector from '../../components/common/ContactSelector';
@@ -117,10 +118,10 @@ export default function EmailCreateCampaignPage() {
                 </div>
                 <div className="form-group">
                   <label>Schedule</label>
-                  <select value={scheduleType} onChange={e => setScheduleType(e.target.value)} className="form-control">
+                  <Select value={scheduleType} onChange={e => setScheduleType(e.target.value)} className="form-control">
                     <option value="now">Send Immediately</option>
                     <option value="later">Schedule for Later</option>
-                  </select>
+                  </Select>
                 </div>
                 {scheduleType === 'later' && (
                   <div className="form-group animate-fade-in">
@@ -136,10 +137,10 @@ export default function EmailCreateCampaignPage() {
                 <h2 style={{ marginBottom: '24px' }}>Email Provider (SMTP)</h2>
                 <div className="form-group">
                   <label>Provider Type</label>
-                  <select value={provider} onChange={e => setProvider(e.target.value)} className="form-control">
+                  <Select value={provider} onChange={e => setProvider(e.target.value)} className="form-control">
                     <option value="smtp">Custom SMTP Server</option>
                     <option value="sendgrid">SendGrid (SMTP)</option>
-                  </select>
+                  </Select>
                 </div>
 
                 <div className="animate-fade-in" style={{ background: 'var(--bg-tertiary)', padding: '16px', borderRadius: '8px', border: '1px solid var(--glass-border)' }}>

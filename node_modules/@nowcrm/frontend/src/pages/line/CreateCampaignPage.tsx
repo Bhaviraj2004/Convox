@@ -1,3 +1,4 @@
+import { Select } from '../../components/common/Select';
 import React, { useState } from 'react';
 import { Send, ChevronRight, ChevronLeft, MessageSquare, CheckCircle2 } from 'lucide-react';
 import ContactSelector from '../../components/common/ContactSelector';
@@ -146,11 +147,11 @@ export default function LINECreateCampaignPage() {
                 
                 <div className="form-group" style={{ marginTop: '24px' }}>
                   <label>Audience Targeting Mode</label>
-                  <select value={broadcastMode} onChange={e => setBroadcastMode(e.target.value)} className="form-control">
+                  <Select value={broadcastMode} onChange={e => setBroadcastMode(e.target.value)} className="form-control">
                     <option value="broadcast">Broadcast (All Friends)</option>
                     <option value="multicast">Multicast (Specific LINE User IDs)</option>
                     <option value="narrowcast">Narrowcast (Demographic Filters)</option>
-                  </select>
+                  </Select>
                   {broadcastMode === 'broadcast' && (
                     <div style={{ padding: '12px', background: '#06c75520', color: '#06C755', borderRadius: '8px', marginTop: '12px' }}>
                       <strong>Broadcast Mode:</strong> This will send a message to all users who have added your LINE Official Account as a friend. You won't need to select contacts in Step 4.

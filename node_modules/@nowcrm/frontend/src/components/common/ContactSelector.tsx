@@ -1,3 +1,4 @@
+import { Select } from '../../components/common/Select';
 import React, { useState, useEffect } from 'react';
 import Papa from 'papaparse';
 import { Upload, Edit3, Users, Link as LinkIcon } from 'lucide-react';
@@ -197,7 +198,7 @@ export default function ContactSelector({ onContactsChange }: ContactSelectorPro
               No segments found. Go to the Contacts page to create one.
             </div>
           ) : (
-            <select 
+            <Select 
               value={selectedSegmentId} 
               onChange={e => setSelectedSegmentId(e.target.value)} 
               className="form-control"
@@ -208,7 +209,7 @@ export default function ContactSelector({ onContactsChange }: ContactSelectorPro
                   {s.name} ({s._count?.contacts || 0} contacts)
                 </option>
               ))}
-            </select>
+            </Select>
           )}
         </div>
       )}

@@ -1,3 +1,4 @@
+import { Select } from '../../components/common/Select';
 interface WhatsAppContactsManagerProps {
   contacts: string;
   setContacts: React.Dispatch<React.SetStateAction<string>>;
@@ -12,7 +13,7 @@ export default function WhatsAppContactsManager({ contacts, setContacts, handleF
       <label>Target Audience (Contacts)</label>
       
       <div style={{ marginBottom: '16px' }}>
-        <select 
+        <Select 
           className="form-control" 
           value={segment} 
           onChange={(e) => setSegment(e.target.value)}
@@ -21,7 +22,7 @@ export default function WhatsAppContactsManager({ contacts, setContacts, handleF
           <option value="recent">Recent Customers (Last 30 days)</option>
           <option value="active">Highly Active Users</option>
           <option value="custom">Custom List (Upload below)</option>
-        </select>
+        </Select>
       </div>
 
       {(segment === 'custom' || segment === 'all') && (

@@ -1,3 +1,4 @@
+import { Select } from '../../components/common/Select';
 import React, { useState } from 'react';
 import { Send, CheckCircle2, ChevronRight, ChevronLeft } from 'lucide-react';
 import WhatsAppMessageEditor from '../../components/whatsapp/WhatsAppMessageEditor';
@@ -110,10 +111,10 @@ export default function WhatsAppCreateCampaignPage() {
                 </div>
                 <div className="form-group">
                   <label>Schedule</label>
-                  <select value={scheduleType} onChange={e => setScheduleType(e.target.value)} className="form-control">
+                  <Select value={scheduleType} onChange={e => setScheduleType(e.target.value)} className="form-control">
                     <option value="now">Send Immediately</option>
                     <option value="later">Schedule for Later</option>
-                  </select>
+                  </Select>
                 </div>
                 {scheduleType === 'later' && (
                   <div className="form-group animate-fade-in">

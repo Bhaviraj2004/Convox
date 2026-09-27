@@ -1,3 +1,4 @@
+import { Select } from '../components/common/Select';
 import { useSpace } from '../context/SpaceContext';
 import * as LucideIcons from 'lucide-react';
 import { Plus, LayoutDashboard, Trash2 } from 'lucide-react';
@@ -119,7 +120,7 @@ export default function Home() {
                 </div>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label>Timezone</label>
-                  <select 
+                  <Select 
                     className="form-control" 
                     value={generalInfo.timezone}
                     onChange={(e) => setGeneralInfo({ ...generalInfo, timezone: e.target.value })}
@@ -127,7 +128,7 @@ export default function Home() {
                     <option value="UTC">UTC</option>
                     <option value="EST">Eastern Time (EST)</option>
                     <option value="IST">India Standard Time (IST)</option>
-                  </select>
+                  </Select>
                 </div>
                 <div style={{ display: 'flex', justifyContent: 'flex-end', gap: '12px', marginTop: '16px' }}>
                   <button type="button" onClick={() => setIsCreating(false)} className="btn" style={{ background: 'transparent', border: '1px solid var(--glass-border)', color: 'var(--text-secondary)' }}>

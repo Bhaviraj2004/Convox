@@ -1,3 +1,4 @@
+import { Select } from '../../components/common/Select';
 import React, { useState } from 'react';
 import { Send, CheckCircle2, ChevronRight, ChevronLeft } from 'lucide-react';
 import CampaignPreview from '../../components/campaign/CampaignPreview';
@@ -121,10 +122,10 @@ export default function SMSCreateCampaignPage() {
                 </div>
                 <div className="form-group">
                   <label>Schedule</label>
-                  <select value={scheduleType} onChange={e => setScheduleType(e.target.value)} className="form-control">
+                  <Select value={scheduleType} onChange={e => setScheduleType(e.target.value)} className="form-control">
                     <option value="now">Send Immediately</option>
                     <option value="later">Schedule for Later</option>
-                  </select>
+                  </Select>
                 </div>
                 {scheduleType === 'later' && (
                   <div className="form-group animate-fade-in">
@@ -140,12 +141,12 @@ export default function SMSCreateCampaignPage() {
                 <h2 style={{ marginBottom: '24px' }}>Provider Configuration</h2>
                 <div className="form-group">
                   <label>Select Provider</label>
-                  <select value={provider} onChange={e => setProvider(e.target.value)} className="form-control">
+                  <Select value={provider} onChange={e => setProvider(e.target.value)} className="form-control">
                     <option value="twilio">Twilio</option>
                     <option value="vonage">Vonage (Nexmo)</option>
                     <option value="telnyx">Telnyx</option>
                     <option value="fast2sms">Fast2SMS</option>
-                  </select>
+                  </Select>
                 </div>
 
                 {provider === 'twilio' && (
@@ -207,11 +208,11 @@ export default function SMSCreateCampaignPage() {
                     </div>
                     <div className="form-group">
                       <label>Route</label>
-                      <select value={fast2smsRoute} onChange={e => setFast2smsRoute(e.target.value)} className="form-control">
+                      <Select value={fast2smsRoute} onChange={e => setFast2smsRoute(e.target.value)} className="form-control">
                         <option value="q">Quick SMS (Default)</option>
                         <option value="v3">V3 API</option>
                         <option value="dlt">DLT (Production)</option>
-                      </select>
+                      </Select>
                     </div>
                     <div className="form-group">
                       <label>Sender ID (Optional)</label>

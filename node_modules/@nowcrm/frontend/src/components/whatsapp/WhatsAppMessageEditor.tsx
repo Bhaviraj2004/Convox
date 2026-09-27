@@ -1,3 +1,4 @@
+import { Select } from '../../components/common/Select';
 import { Plus, Trash2 } from 'lucide-react';
 
 export interface ButtonDef {
@@ -50,7 +51,7 @@ export default function WhatsAppMessageEditor({
     <>
       <div className="form-group">
         <label>Message Type</label>
-        <select 
+        <Select 
           className="form-control" 
           value={messageType} 
           onChange={(e) => {
@@ -65,7 +66,7 @@ export default function WhatsAppMessageEditor({
           <option value="video">Video Message</option>
           <option value="document">Document Message</option>
           <option value="template">WhatsApp Template</option>
-        </select>
+        </Select>
       </div>
 
       {messageType === 'template' && (
@@ -123,7 +124,7 @@ export default function WhatsAppMessageEditor({
         <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
           {buttons.map((btn) => (
             <div key={btn.id} style={{ display: 'flex', gap: '8px', alignItems: 'flex-start' }}>
-              <select 
+              <Select 
                 className="form-control" 
                 style={{ width: '150px' }}
                 value={btn.type}
@@ -131,7 +132,7 @@ export default function WhatsAppMessageEditor({
               >
                 <option value="quick_reply">Quick Reply</option>
                 <option value="url">Call to Action (URL)</option>
-              </select>
+              </Select>
               <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: '8px' }}>
                 <input 
                   type="text" 

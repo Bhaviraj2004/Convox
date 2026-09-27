@@ -1,3 +1,4 @@
+import { Select } from '../components/common/Select';
 import { useState } from 'react';
 import { Save } from 'lucide-react';
 import { useSpace } from '../context/SpaceContext';
@@ -57,11 +58,11 @@ export default function Settings() {
               </div>
               <div className="form-group">
                 <label>Timezone</label>
-                <select className="form-control" defaultValue="UTC">
+                <Select className="form-control" defaultValue="UTC">
                   <option value="UTC">UTC</option>
                   <option value="EST">Eastern Time (EST)</option>
                   <option value="IST">India Standard Time (IST)</option>
-                </select>
+                </Select>
               </div>
             </div>
           )}

@@ -1,3 +1,4 @@
+import { Select } from '../../components/common/Select';
 
 
 interface MessageEditorProps {
@@ -24,7 +25,7 @@ export default function MessageEditor({
     <>
       <div className="form-group">
         <label>Message Type</label>
-        <select 
+        <Select 
           className="form-control" 
           value={messageType} 
           onChange={(e) => {
@@ -38,7 +39,7 @@ export default function MessageEditor({
           <option value="image">Image Message</option>
           <option value="video">Video Message</option>
           <option value="document">Document Message</option>
-        </select>
+        </Select>
       </div>
 
 
