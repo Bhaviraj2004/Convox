@@ -1,9 +1,10 @@
 import { useState } from 'react';
 import { BrowserRouter as Router, Routes, Route, Link, useLocation } from 'react-router-dom';
-import { LayoutDashboard, Send, Settings, Users, History, Plus, ChevronDown, Smartphone, Camera, MessageSquare, Mic } from 'lucide-react';
+import { LayoutDashboard, Send, Settings, Users, History, Plus, ChevronDown, Smartphone, Camera, MessageSquare, Mic, BarChart2 } from 'lucide-react';
 import Dashboard from './pages/Dashboard';
 import CreateCampaign from './pages/CreateCampaign';
 import WhatsAppCreateCampaignPage from './pages/whatsapp/CreateCampaignPage';
+import WhatsAppCampaignHistoryPage from './pages/whatsapp/CampaignHistoryPage';
 import SMSCreateCampaignPage from './pages/sms/CreateCampaignPage';
 import VoiceCreateCampaignPage from './pages/VoiceCreateCampaignPage';
 import EmailCreateCampaignPage from './pages/email/CreateCampaignPage';
@@ -112,6 +113,9 @@ function Sidebar() {
         <Link to="/campaigns/whatsapp" className={`nav-link ${location.pathname === '/campaigns/whatsapp' ? 'active' : ''}`}>
           <Smartphone size={20} /> WhatsApp Campaign
         </Link>
+        <Link to="/campaigns/whatsapp/analytics" className={`nav-link ${location.pathname === '/campaigns/whatsapp/analytics' ? 'active' : ''}`}>
+          <BarChart2 size={20} /> WhatsApp Analytics
+        </Link>
         <Link to="/campaigns/instagram" className={`nav-link ${location.pathname === '/campaigns/instagram' ? 'active' : ''}`}>
           <Camera size={20} /> Instagram Campaign
         </Link>
@@ -164,6 +168,7 @@ function AppContent() {
           <Routes>
             <Route path="/" element={<Dashboard />} />
             <Route path="/campaigns/whatsapp" element={<WhatsAppCreateCampaignPage />} />
+            <Route path="/campaigns/whatsapp/analytics" element={<WhatsAppCampaignHistoryPage />} />
             <Route path="/campaigns/instagram" element={<CreateCampaign platformType="instagram" />} />
             <Route path="/campaigns/facebook" element={<CreateCampaign platformType="facebook" />} />
             <Route path="/campaigns/sms" element={<SMSCreateCampaignPage />} />
