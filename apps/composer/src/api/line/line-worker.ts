@@ -1,9 +1,10 @@
 import { Worker } from "bullmq";
-import prisma from "@/prisma";
 import { env } from "@/common/utils/env-config";
 import { logger } from "@/server";
 import fetch from "node-fetch";
-
+import { CampaignModel } from "../../models/Campaign.js";
+import { MessageLogModel } from "../../models/MessageLog.js";
+import { ContactModel } from "../../models/Contact.js";
 
 export const lineCampaignWorker = new Worker(
   "lineCampaignQueue",
@@ -12,17 +13,16 @@ export const lineCampaignWorker = new Worker(
     
     logger.info(`Starting processing for LINE campaign: ${campaignId}`);
 
-    const campaign = await prisma.campaign.findUnique({
-      where: { id: campaignId },
-      include: { logs: { where: { status: "pending" } } },
-    });
+    const campaign = await CampaignModel.findById(campaignId);
 
     if (!campaign || !campaign.metaToken) {
       logger.error(`Campaign ${campaignId} missing LINE Channel Access Token`);
       return;
     }
 
-    const { metaToken: channelAccessToken, providerConfig, message, logs } = campaign;
+    const logs = await MessageLogModel.find({ campaignId, status: "pending" });
+
+    const { metaToken: channelAccessToken, providerConfig, message } = campaign;
     
     let config: any = {};
     try {
@@ -44,12 +44,12 @@ export const lineCampaignWorker = new Worker(
     if (config.imageUrl || config.buttonText) {
       baseMessage = {
         type: "template",
-        altText: message.substring(0, 400), // altText is required for template messages
+        altText: message.substring(0, 400),
         template: {
           type: "buttons",
           thumbnailImageUrl: config.imageUrl || undefined,
           title: config.buttonText ? "Notification" : undefined,
-          text: message.substring(0, 160), // Button template text is limited to 160 chars
+          text: message.substring(0, 160),
           actions: [
             {
               type: "uri",
@@ -63,7 +63,6 @@ export const lineCampaignWorker = new Worker(
 
     try {
       if (mode === "broadcast") {
-        // Send to all friends
         const res = await fetch("https://api.line.me/v2/bot/message/broadcast", {
           method: "POST",
           headers,
@@ -75,44 +74,39 @@ export const lineCampaignWorker = new Worker(
           throw new Error(`LINE Broadcast API Error: ${errText}`);
         }
         
-        // Update all logs as success
-        await prisma.messageLog.updateMany({
-          where: { campaignId },
-          data: { status: "sent" }
-        });
+        await MessageLogModel.updateMany(
+          { campaignId },
+          { $set: { status: "sent" } }
+        );
 
       } else if (mode === "multicast") {
         
-        // Opt-out and Personalization preprocessing
-        // 1. Fetch Contact details to check opt-out and replace names
-        const contactRecords = await prisma.contact.findMany({
-          where: { lineId: { in: logs.map((l: any) => l.contact) } }
+        const contactRecords = await ContactModel.find({
+          lineId: { $in: logs.map((l: any) => l.contact) }
         });
 
-        const activeLogs = [];
-        const optOutLogs = [];
+        const activeLogs: any[] = [];
+        const optOutLogs: any[] = [];
         
         for (const log of logs) {
           const cRecord = contactRecords.find((c: any) => c.lineId === log.contact);
           if (cRecord?.isOptedOut) {
-            optOutLogs.push(log.id);
+            optOutLogs.push(log._id);
           } else {
             activeLogs.push({ log, cRecord });
           }
         }
 
-        // Mark opted-out logs as failed
         if (optOutLogs.length > 0) {
-          await prisma.messageLog.updateMany({
-            where: { id: { in: optOutLogs } },
-            data: { status: "failed", error: "User opted out" }
-          });
+          await MessageLogModel.updateMany(
+            { _id: { $in: optOutLogs } },
+            { $set: { status: "failed", error: "User opted out" } }
+          );
         }
 
         if (hasPersonalization || baseMessage.type === "template") {
-          // Push API (1-by-1) required for personalization
           for (const item of activeLogs) {
-            let finalMsg = JSON.parse(JSON.stringify(baseMessage)); // deep copy
+            let finalMsg = JSON.parse(JSON.stringify(baseMessage)); 
             if (finalMsg.type === "text") {
               finalMsg.text = finalMsg.text.replace(/{{firstName}}/g, item.cRecord?.firstName || "Friend");
               finalMsg.text = finalMsg.text.replace(/{{lastName}}/g, item.cRecord?.lastName || "");
@@ -129,19 +123,12 @@ export const lineCampaignWorker = new Worker(
 
             if (!res.ok) {
               const errText = await res.text();
-              await prisma.messageLog.update({
-                where: { id: item.log.id },
-                data: { status: "failed", error: errText }
-              });
+              await MessageLogModel.findByIdAndUpdate(item.log._id, { status: "failed", error: errText });
             } else {
-              await prisma.messageLog.update({
-                where: { id: item.log.id },
-                data: { status: "sent" }
-              });
+              await MessageLogModel.findByIdAndUpdate(item.log._id, { status: "sent" });
             }
           }
         } else {
-          // Multicast API (Batch 500)
           const CHUNK_SIZE = 500;
           const activeIds = activeLogs.map(a => a.log.contact);
           
@@ -157,22 +144,21 @@ export const lineCampaignWorker = new Worker(
             if (!res.ok) {
               const errText = await res.text();
               logger.error(`Multicast chunk failed: ${errText}`);
-              const failedLogIds = activeLogs.slice(i, i + CHUNK_SIZE).map(a => a.log.id);
-              await prisma.messageLog.updateMany({
-                where: { id: { in: failedLogIds } },
-                data: { status: "failed", error: errText }
-              });
+              const failedLogIds = activeLogs.slice(i, i + CHUNK_SIZE).map(a => a.log._id);
+              await MessageLogModel.updateMany(
+                { _id: { $in: failedLogIds } },
+                { $set: { status: "failed", error: errText } }
+              );
             } else {
-              const successLogIds = activeLogs.slice(i, i + CHUNK_SIZE).map(a => a.log.id);
-              await prisma.messageLog.updateMany({
-                where: { id: { in: successLogIds } },
-                data: { status: "sent" }
-              });
+              const successLogIds = activeLogs.slice(i, i + CHUNK_SIZE).map(a => a.log._id);
+              await MessageLogModel.updateMany(
+                { _id: { $in: successLogIds } },
+                { $set: { status: "sent" } }
+              );
             }
           }
         }
       } else if (mode === "narrowcast") {
-        // Basic Narrowcast (you could expand this to include demographic filters from config)
         const res = await fetch("https://api.line.me/v2/bot/message/narrowcast", {
           method: "POST",
           headers,
@@ -184,29 +170,22 @@ export const lineCampaignWorker = new Worker(
           throw new Error(`LINE Narrowcast API Error: ${errText}`);
         }
         
-        await prisma.messageLog.updateMany({
-          where: { campaignId },
-          data: { status: "sent" }
-        });
+        await MessageLogModel.updateMany(
+          { campaignId },
+          { $set: { status: "sent" } }
+        );
       }
 
-      // Mark campaign as completed
-      await prisma.campaign.update({
-        where: { id: campaignId },
-        data: { status: "completed" }
-      });
+      await CampaignModel.findByIdAndUpdate(campaignId, { status: "completed" });
       logger.info(`LINE Campaign ${campaignId} completed successfully.`);
 
     } catch (error: any) {
       logger.error(`LINE Campaign ${campaignId} failed: ${error.message}`);
-      await prisma.campaign.update({
-        where: { id: campaignId },
-        data: { status: "failed" }
-      });
-      await prisma.messageLog.updateMany({
-        where: { campaignId, status: "pending" },
-        data: { status: "failed", error: error.message }
-      });
+      await CampaignModel.findByIdAndUpdate(campaignId, { status: "failed" });
+      await MessageLogModel.updateMany(
+        { campaignId, status: "pending" },
+        { $set: { status: "failed", error: error.message } }
+      );
     }
   },
   {

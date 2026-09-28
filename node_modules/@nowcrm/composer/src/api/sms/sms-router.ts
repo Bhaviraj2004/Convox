@@ -1,9 +1,11 @@
 import express, { type Request, type Response, type Router } from "express";
-import prisma from "@/prisma";
 import multer from "multer";
 import { parse } from "csv-parse";
 import fs from "fs";
-import { smsCampaignQueue } from "./sms-queue";
+import { smsCampaignQueue } from "./sms-queue.js";
+import { SegmentModel } from "../../models/Segment.js";
+import { ContactModel } from "../../models/Contact.js";
+import { CampaignModel } from "../../models/Campaign.js";
 
 export const smsRouter: Router = express.Router();
 const upload = multer({ dest: "uploads/" });
@@ -18,8 +20,9 @@ smsRouter.post("/segment/upload", upload.single("file"), async (req: Request, re
       return res.status(400).json({ error: "Missing file or segmentName" });
     }
 
-    const segment = await prisma.segment.create({
-      data: { name: segmentName }
+    const segment = await SegmentModel.create({
+      name: segmentName,
+      contacts: []
     });
 
     const contacts: any[] = [];
@@ -38,23 +41,29 @@ smsRouter.post("/segment/upload", upload.single("file"), async (req: Request, re
       })
       .on("end", async () => {
         // Create contacts and connect to segment
+        const contactIds = [];
         for (const contact of contacts) {
-          await prisma.contact.upsert({
-            where: { phone: contact.phone },
-            update: {
-              segments: { connect: { id: segment.id } }
-            },
-            create: {
+          let existing = await ContactModel.findOne({ phone: contact.phone });
+          if (existing) {
+            existing.segments.push(segment._id);
+            await existing.save();
+            contactIds.push(existing._id);
+          } else {
+            const newContact = await ContactModel.create({
               phone: contact.phone,
               firstName: contact.firstName,
               lastName: contact.lastName,
-              segments: { connect: { id: segment.id } }
-            }
-          });
+              segments: [segment._id]
+            });
+            contactIds.push(newContact._id);
+          }
         }
         
+        segment.contacts = contactIds;
+        await segment.save();
+
         fs.unlinkSync(file.path); // Clean up file
-        res.status(201).json({ success: true, segmentId: segment.id, totalContacts: contacts.length });
+        res.status(201).json({ success: true, segmentId: segment._id, totalContacts: contacts.length });
       });
   } catch (error) {
     console.error(error);
@@ -71,18 +80,16 @@ smsRouter.post("/campaign", async (req: Request, res: Response) => {
   }
   
   try {
-    const campaign = await prisma.campaign.create({
-      data: {
-        name,
-        platform: "sms",
-        provider,
-        providerConfig,
-        message,
-        adminId: adminId || "system",
-        status: scheduledAt ? "scheduled" : "running",
-        scheduledAt: scheduledAt ? new Date(scheduledAt) : null,
-        segmentId
-      }
+    const campaign = await CampaignModel.create({
+      name,
+      platform: "sms",
+      provider,
+      providerConfig,
+      message,
+      adminId: adminId || "system",
+      status: scheduledAt ? "scheduled" : "running",
+      scheduledAt: scheduledAt ? new Date(scheduledAt) : undefined,
+      segmentId
     });
 
     let delay = 0;
@@ -94,7 +101,7 @@ smsRouter.post("/campaign", async (req: Request, res: Response) => {
     // Enqueue job with potential delay
     await smsCampaignQueue.add(
       "sendSmsBulk", 
-      { campaignId: campaign.id, scheduledAt },
+      { campaignId: campaign._id.toString(), scheduledAt },
       { delay }
     );
     

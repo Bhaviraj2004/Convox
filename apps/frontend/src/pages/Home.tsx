@@ -1,6 +1,5 @@
 import { Select } from '../components/common/Select';
 import { useSpace } from '../context/SpaceContext';
-import * as LucideIcons from 'lucide-react';
 import { Plus, LayoutDashboard, Trash2 } from 'lucide-react';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';

@@ -1,12 +1,12 @@
 import express, { type Request, type Response, type Router } from "express";
-import prisma from "@/prisma";
-import { SmsProviderFactory } from "./providers/provider-factory";
+import { SmsProviderFactory } from "./providers/provider-factory.js";
+import { SmsReplyModel } from "../../models/SmsReply.js";
 
 export const smsWebhooksRouter: Router = express.Router();
 
 // 1. Delivery Receipts (DLR) webhook
 smsWebhooksRouter.post("/dlr/:provider", async (req: Request, res: Response) => {
-  const { provider: providerName } = req.params;
+  const providerName = req.params.provider as string;
   
   try {
     const provider = SmsProviderFactory.getProvider(providerName as string);
@@ -30,7 +30,7 @@ smsWebhooksRouter.post("/dlr/:provider", async (req: Request, res: Response) => 
 
 // 2. Incoming Replies webhook
 smsWebhooksRouter.post("/reply/:provider", async (req: Request, res: Response) => {
-  const { provider: providerName } = req.params;
+  const providerName = req.params.provider as string;
   
   try {
     const provider = SmsProviderFactory.getProvider(providerName as string);
@@ -39,13 +39,11 @@ smsWebhooksRouter.post("/reply/:provider", async (req: Request, res: Response) =
       const reply = provider.parseReply(req);
       if (reply && reply.from && reply.message) {
         // Save reply to database
-        await prisma.smsReply.create({
-          data: {
-            fromNumber: reply.from,
-            message: reply.message,
-            provider: providerName,
-            receivedAt: reply.timestamp || new Date()
-          }
+        await SmsReplyModel.create({
+          fromNumber: reply.from,
+          message: reply.message,
+          provider: providerName,
+          receivedAt: reply.timestamp || new Date()
         });
         console.log(`[Reply] ${providerName} - From: ${reply.from}, Message: ${reply.message}`);
       }

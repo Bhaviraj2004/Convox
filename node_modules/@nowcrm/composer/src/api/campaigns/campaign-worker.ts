@@ -1,5 +1,6 @@
 import { Worker } from "bullmq";
-import prisma from "@/prisma";
+import { CampaignModel } from "../../models/Campaign.js";
+import { MessageLogModel } from "../../models/MessageLog.js";
 import { env } from "@/common/utils/env-config";
 import { logger } from "@/server";
 import fetch from "node-fetch";
@@ -12,17 +13,20 @@ export const standaloneCampaignWorker = new Worker(
     
     logger.info(`Starting processing for standalone campaign: ${campaignId}`);
 
-    const campaign = await prisma.campaign.findUnique({
-      where: { id: campaignId },
-      include: { logs: { where: { status: "pending" } } },
-    });
-
-    if (!campaign || !campaign.metaToken || !campaign.adminId) {
-      logger.error(`Campaign ${campaignId} missing credentials or not found`);
+    const campaign = await CampaignModel.findById(campaignId);
+    if (!campaign) {
+      logger.error(`Campaign ${campaignId} not found`);
       return;
     }
 
-    const { metaToken, adminId, platform, message, logs, isTemplate, templateLanguage, messageTag } = campaign;
+    const logs = await MessageLogModel.find({ campaignId, status: "pending" });
+
+    if (!campaign.metaToken || !campaign.adminId) {
+      logger.error(`Campaign ${campaignId} missing credentials`);
+      return;
+    }
+
+    const { metaToken, adminId, platform, message, isTemplate, templateLanguage, messageTag } = campaign;
     
     let url = "";
     if (platform === "whatsapp") {
@@ -91,31 +95,19 @@ export const standaloneCampaignWorker = new Worker(
         const data = (await response.json()) as any;
 
         if (response.ok && (data.messages?.[0]?.id || data.message_id)) {
-          await prisma.messageLog.update({
-            where: { id: log.id },
-            data: { status: "success" },
-          });
+          await MessageLogModel.findByIdAndUpdate(log._id, { status: "success" });
         } else {
-          await prisma.messageLog.update({
-            where: { id: log.id },
-            data: { status: "failed", error: data.error?.message || JSON.stringify(data) },
-          });
+          await MessageLogModel.findByIdAndUpdate(log._id, { status: "failed", error: data.error?.message || JSON.stringify(data) });
         }
 
       } catch (error: any) {
-        logger.error(`Error sending message for log ${log.id}: ${error.message}`);
-        await prisma.messageLog.update({
-          where: { id: log.id },
-          data: { status: "failed", error: error.message },
-        });
+        logger.error(`Error sending message for log ${log._id}: ${error.message}`);
+        await MessageLogModel.findByIdAndUpdate(log._id, { status: "failed", error: error.message });
       }
     }
     
     // Mark campaign as completed
-    await prisma.campaign.update({
-      where: { id: campaignId },
-      data: { status: "completed" }
-    });
+    await CampaignModel.findByIdAndUpdate(campaignId, { status: "completed" });
     
     logger.info(`Campaign ${campaignId} completed`);
   },

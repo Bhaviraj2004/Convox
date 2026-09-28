@@ -1,9 +1,10 @@
 import express, { type Request, type Response, type Router } from "express";
-import prisma from "@/prisma";
 import multer from "multer";
 import path from "node:path";
 import fs from "fs";
-import { voiceCampaignQueue } from "./voice-queue";
+import { voiceCampaignQueue } from "./voice-queue.js";
+import { CampaignModel } from "../../models/Campaign.js";
+import { MessageLogModel } from "../../models/MessageLog.js";
 
 export const voiceRouter: Router = express.Router();
 
@@ -42,18 +43,16 @@ voiceRouter.post("/campaign", async (req: Request, res: Response) => {
   }
   
   try {
-    const campaign = await prisma.campaign.create({
-      data: {
-        name,
-        platform: "voice",
-        provider,
-        message: message || "Voice broadcast",
-        adminId: adminId || "system",
-        audioUrl,
-        status: scheduledAt ? "scheduled" : "running",
-        scheduledAt: scheduledAt ? new Date(scheduledAt) : null,
-        segmentId
-      }
+    const campaign = await CampaignModel.create({
+      name,
+      platform: "voice",
+      provider,
+      message: message || "Voice broadcast",
+      adminId: adminId || "system",
+      audioUrl,
+      status: scheduledAt ? "scheduled" : "running",
+      scheduledAt: scheduledAt ? new Date(scheduledAt) : undefined,
+      segmentId
     });
 
     let delay = 0;
@@ -66,7 +65,7 @@ voiceRouter.post("/campaign", async (req: Request, res: Response) => {
 
     await voiceCampaignQueue.add(
       "sendVoiceBulk", 
-      { campaignId: campaign.id, scheduledAt, webhookBaseUrl },
+      { campaignId: campaign._id.toString(), scheduledAt, webhookBaseUrl },
       { delay }
     );
     
@@ -82,10 +81,7 @@ voiceRouter.get("/stats/:campaignId", async (req: Request, res: Response) => {
   const { campaignId } = req.params;
   
   try {
-    const logs = await prisma.messageLog.findMany({
-      where: { campaignId },
-      select: { status: true, ivrResponse: true }
-    });
+    const logs = await MessageLogModel.find({ campaignId }).select("status ivrResponse").lean();
     
     const stats = {
       total: logs.length,

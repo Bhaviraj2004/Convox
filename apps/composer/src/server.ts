@@ -7,6 +7,10 @@ import path from "node:path";
 import errorHandler from "@/common/middleware/error-handler";
 import rateLimiter from "@/common/middleware/rate-limiter";
 import requestLogger from "@/common/middleware/request-logger";
+import { connectDB } from "./db";
+
+// Connect to MongoDB
+connectDB();
 
 // Routers
 import { healthCheckRouter } from "@/api/healthCheck/healt-check-router";

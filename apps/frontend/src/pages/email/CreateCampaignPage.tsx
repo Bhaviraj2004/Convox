@@ -2,6 +2,7 @@ import { Select } from '../../components/common/Select';
 import React, { useState } from 'react';
 import { Send, ChevronRight, ChevronLeft, Mail, CheckCircle2 } from 'lucide-react';
 import ContactSelector from '../../components/common/ContactSelector';
+import CustomDateTimePicker from '../../components/common/CustomDateTimePicker';
 
 export default function EmailCreateCampaignPage() {
   const [step, setStep] = useState(1);
@@ -126,7 +127,7 @@ export default function EmailCreateCampaignPage() {
                 {scheduleType === 'later' && (
                   <div className="form-group animate-fade-in">
                     <label>Schedule Time</label>
-                    <input type="datetime-local" value={scheduleTime} onChange={e => setScheduleTime(e.target.value)} className="form-control" />
+                    <CustomDateTimePicker value={scheduleTime} onChange={(val) => setScheduleTime(val || '')} />
                   </div>
                 )}
               </div>

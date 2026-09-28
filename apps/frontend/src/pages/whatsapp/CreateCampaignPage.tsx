@@ -5,6 +5,7 @@ import WhatsAppMessageEditor from '../../components/whatsapp/WhatsAppMessageEdit
 import ContactSelector from '../../components/common/ContactSelector';
 import WhatsAppPreview from '../../components/whatsapp/WhatsAppPreview';
 import type { ButtonDef } from '../../components/whatsapp/WhatsAppMessageEditor';
+import CustomDateTimePicker from '../../components/common/CustomDateTimePicker';
 
 export default function WhatsAppCreateCampaignPage() {
   const [step, setStep] = useState(1);
@@ -119,7 +120,7 @@ export default function WhatsAppCreateCampaignPage() {
                 {scheduleType === 'later' && (
                   <div className="form-group animate-fade-in">
                     <label>Schedule Time</label>
-                    <input type="datetime-local" value={scheduleTime} onChange={e => setScheduleTime(e.target.value)} className="form-control" />
+                    <CustomDateTimePicker value={scheduleTime} onChange={(val) => setScheduleTime(val || '')} />
                   </div>
                 )}
               </div>

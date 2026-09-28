@@ -1,20 +1,15 @@
 import { Worker } from "bullmq";
-import prisma from "@/prisma";
-import { VoiceProviderFactory } from "./providers/voice-provider-factory";
-
+import { VoiceProviderFactory } from "./providers/voice-provider-factory.js";
+import { CampaignModel } from "../../models/Campaign.js";
+import { MessageLogModel } from "../../models/MessageLog.js";
 
 export const voiceCampaignWorker = new Worker(
   "voice-campaigns",
   async (job) => {
     const { campaignId, scheduledAt, webhookBaseUrl } = job.data;
     
-    const campaign = await prisma.campaign.findUnique({
-      where: { id: campaignId },
-      include: {
-        logs: { where: { status: "pending" } }
-      }
-    });
-
+    const campaign = await CampaignModel.findById(campaignId);
+    
     if (!campaign) {
       throw new Error(`Campaign ${campaignId} not found`);
     }
@@ -29,8 +24,10 @@ export const voiceCampaignWorker = new Worker(
     // In production, the API URL would be something like env(BASE_URL)
     const baseUrl = webhookBaseUrl || `http://localhost:${process.env.COMPOSER_PORT || 3020}`;
 
-    if (campaign.logs && campaign.logs.length > 0) {
-      for (const log of campaign.logs) {
+    const logs = await MessageLogModel.find({ campaignId, status: "pending" });
+
+    if (logs && logs.length > 0) {
+      for (const log of logs) {
         try {
           const result = await provider.makeCall(
             log.contact, 
@@ -41,29 +38,20 @@ export const voiceCampaignWorker = new Worker(
             { campaignId }
           );
           
-          await prisma.messageLog.update({
-            where: { id: log.id },
-            data: {
-              status: result.status, // e.g. "pending" or "queued"
-              providerId: result.callId
-            }
+          await MessageLogModel.findByIdAndUpdate(log._id, {
+            status: result.status, // e.g. "pending" or "queued"
+            providerId: result.callId
           });
         } catch (error: any) {
-          await prisma.messageLog.update({
-            where: { id: log.id },
-            data: {
-              status: "failed",
-              error: error.message
-            }
+          await MessageLogModel.findByIdAndUpdate(log._id, {
+            status: "failed",
+            error: error.message
           });
         }
       }
     }
 
-    await prisma.campaign.update({
-      where: { id: campaign.id },
-      data: { status: "completed" }
-    });
+    await CampaignModel.findByIdAndUpdate(campaignId, { status: "completed" });
   },
   {
     connection: {

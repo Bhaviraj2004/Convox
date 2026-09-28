@@ -1,22 +1,25 @@
 import express, { type Request, type Response, type Router } from "express";
-import prisma from "@/prisma";
 import fetch from "node-fetch";
-import { ContactService } from "./contact-service";
+import { ContactService } from "./contact-service.js";
+import { SegmentModel } from "../../models/Segment.js";
+import { ContactModel } from "../../models/Contact.js";
 
 export const contactsRouter: Router = express.Router();
 
 // Get all segments with contact counts
 contactsRouter.get("/segments", async (req: Request, res: Response) => {
   try {
-    const segments = await prisma.segment.findMany({
-      include: {
-        _count: {
-          select: { contacts: true }
-        }
-      },
-      orderBy: { id: 'desc' }
-    });
-    res.json(segments);
+    const segments = await SegmentModel.find().sort({ _id: -1 }).lean();
+    
+    const populated = await Promise.all(segments.map(async (seg: any) => {
+      return {
+        ...seg,
+        id: seg._id.toString(),
+        _count: { contacts: seg.contacts.length }
+      };
+    }));
+    
+    res.json(populated);
   } catch (error) {
     res.status(500).json({ error: "Failed to fetch segments" });
   }
@@ -47,23 +50,21 @@ contactsRouter.post("/segments", async (req: Request, res: Response) => {
   }
   
   try {
-    // 1. Create the segment
-    const segment = await prisma.segment.create({
-      data: { name }
-    });
-
-    // 2. Ensure all contacts exist in DB using upsert logic
+    // 1. Ensure all contacts exist in DB using upsert logic
     const contactRecords = await ContactService.processBulkContacts(contacts);
+    const contactIds = contactRecords.map(c => c._id);
 
-    // 3. Connect contacts to segment
-    await prisma.segment.update({
-      where: { id: segment.id },
-      data: {
-        contacts: {
-          connect: contactRecords.map(c => ({ id: c.id }))
-        }
-      }
+    // 2. Create the segment
+    const segment = await SegmentModel.create({
+      name,
+      contacts: contactIds
     });
+
+    // 3. Connect segment to contacts
+    await ContactModel.updateMany(
+      { _id: { $in: contactIds } },
+      { $addToSet: { segments: segment._id } }
+    );
 
     res.status(201).json({ success: true, segment, added: contactRecords.length });
   } catch (error: any) {
@@ -73,12 +74,9 @@ contactsRouter.post("/segments", async (req: Request, res: Response) => {
 });
 
 // Get contacts for a specific segment
-contactsRouter.get("/segments/:id/contacts", async (req: Request, res: Response) => {
+contactsRouter.get("/segments/:id", async (req: Request, res: Response) => {
   try {
-    const segment = await prisma.segment.findUnique({
-      where: { id: req.params.id },
-      include: { contacts: true }
-    });
+    const segment = await SegmentModel.findById(req.params.id).populate('contacts');
     if (!segment) return res.status(404).json({ error: "Segment not found" });
     res.json(segment.contacts);
   } catch (error) {
@@ -89,7 +87,7 @@ contactsRouter.get("/segments/:id/contacts", async (req: Request, res: Response)
 // Delete segment
 contactsRouter.delete("/segments/:id", async (req: Request, res: Response) => {
   try {
-    await prisma.segment.delete({ where: { id: req.params.id } });
+    await SegmentModel.findByIdAndDelete(req.params.id);
     res.json({ success: true });
   } catch (error) {
     res.status(500).json({ error: "Failed to delete segment" });

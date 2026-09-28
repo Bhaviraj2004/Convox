@@ -4,6 +4,7 @@ import { Send, CheckCircle2, ChevronRight, ChevronLeft } from 'lucide-react';
 import CampaignPreview from '../components/campaign/CampaignPreview';
 import ContactSelector from '../components/common/ContactSelector';
 import MessageEditor from '../components/campaign/MessageEditor';
+import CustomDateTimePicker from '../components/common/CustomDateTimePicker';
 
 export default function CreateCampaign({ platformType = 'facebook' }: { platformType?: string }) {
   const platform = platformType;
@@ -125,7 +126,7 @@ export default function CreateCampaign({ platformType = 'facebook' }: { platform
                 {scheduleType === 'later' && (
                   <div className="form-group animate-fade-in">
                     <label>Schedule Time</label>
-                    <input type="datetime-local" value={scheduleTime} onChange={e => setScheduleTime(e.target.value)} className="form-control" />
+                    <CustomDateTimePicker value={scheduleTime} onChange={(val) => setScheduleTime(val || '')} />
                   </div>
                 )}
               </div>

@@ -1,12 +1,9 @@
-import prisma from "@/prisma";
-
+import { ContactModel } from "../../models/Contact.js";
 
 export const ContactService = {
   async processBulkContacts(contacts: any[]) {
     const contactRecords = [];
     
-    // Process contacts sequentially to avoid SQLite locking issues for now,
-    // but in a real production PG DB, this should use bulk upserts (e.g. INSERT ... ON CONFLICT).
     for (const c of contacts) {
       if (!c.phone && !c.email && !c.lineId) continue;
       
@@ -14,22 +11,21 @@ export const ContactService = {
       const email = c.email ? c.email.trim() : null;
       const lineId = c.lineId ? c.lineId.trim() : null;
       
-      const existing = await prisma.contact.findFirst({
-        where: { OR: [{ phone: phone || '---' }, { email: email || '---' }, { lineId: lineId || '---' }] }
-      });
+      const orConditions: any[] = [];
+      if (phone) orConditions.push({ phone });
+      if (email) orConditions.push({ email });
+      if (lineId) orConditions.push({ lineId });
+      
+      const existing = await ContactModel.findOne({ $or: orConditions });
       
       if (existing) {
-        const contact = await prisma.contact.update({
-          where: { id: existing.id },
-          data: {
-            firstName: c.firstName || existing.firstName,
-            lastName: c.lastName || existing.lastName
-          }
-        });
-        contactRecords.push(contact);
+        if (c.firstName) existing.firstName = c.firstName;
+        if (c.lastName) existing.lastName = c.lastName;
+        await existing.save();
+        contactRecords.push(existing);
       } else {
-        const contact = await prisma.contact.create({
-          data: { phone, email, lineId, firstName: c.firstName, lastName: c.lastName }
+        const contact = await ContactModel.create({
+          phone, email, lineId, firstName: c.firstName, lastName: c.lastName
         });
         contactRecords.push(contact);
       }

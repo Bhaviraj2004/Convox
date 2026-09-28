@@ -1,6 +1,7 @@
 import express, { type Request, type Response, type Router } from "express";
-import prisma from "@/prisma";
-import { VoiceProviderFactory } from "./providers/voice-provider-factory";
+import { VoiceProviderFactory } from "./providers/voice-provider-factory.js";
+import { MessageLogModel } from "../../models/MessageLog.js";
+import { CampaignModel } from "../../models/Campaign.js";
 
 export const voiceWebhooksRouter: Router = express.Router();
 
@@ -16,13 +17,10 @@ voiceWebhooksRouter.post("/status/:provider", express.urlencoded({ extended: tru
     const update = provider.parseStatusWebhook(req);
     
     if (update && update.callId) {
-      await prisma.messageLog.updateMany({
-        where: { providerId: update.callId },
-        data: { 
-          status: update.status,
-          duration: update.duration
-        }
-      });
+      await MessageLogModel.updateMany(
+        { providerId: update.callId },
+        { $set: { status: update.status, duration: update.duration } }
+      );
       console.log(`[Voice Webhook] Call ${update.callId} status updated to ${update.status}`);
     }
     
@@ -38,7 +36,7 @@ voiceWebhooksRouter.post("/ivr/:provider/:campaignId", express.urlencoded({ exte
   const { provider: providerName, campaignId } = req.params;
   
   try {
-    const campaign = await prisma.campaign.findUnique({ where: { id: campaignId } });
+    const campaign = await CampaignModel.findById(campaignId);
     if (!campaign) {
       return res.status(404).send("Campaign not found");
     }
@@ -60,4 +58,3 @@ voiceWebhooksRouter.post("/ivr/:provider/:campaignId", express.urlencoded({ exte
     res.status(500).send("Error");
   }
 });
-

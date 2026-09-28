@@ -1,6 +1,7 @@
 import express, { type Request, type Response, type Router } from "express";
-import prisma from "@/prisma";
 import { logger } from "@/server";
+import { ContactModel } from "../../models/Contact.js";
+import { MessageLogModel } from "../../models/MessageLog.js";
 
 export const lineWebhooksRouter: Router = express.Router();
 
@@ -18,24 +19,20 @@ lineWebhooksRouter.post("/webhook", async (req: Request, res: Response) => {
     if (event.type === "message" && event.message?.type === "text") {
       const text = event.message.text.trim().toLowerCase();
       if (text === "stop" || text === "unsubscribe" || text === "opt-out") {
-        await prisma.contact.updateMany({
-          where: { lineId: userId },
-          data: { isOptedOut: true }
-        });
+        await ContactModel.updateMany(
+          { lineId: userId },
+          { $set: { isOptedOut: true } }
+        );
         logger.info(`LINE User ${userId} opted out.`);
       }
     }
 
     // Handle Delivery/Read receipts if you enabled delivery receipts in LINE console
     if (event.type === "delivery") {
-      // LINE delivery event doesn't typically tie back to our local MessageLog ID easily
-      // unless we matched by contact + time, but usually we just update ALL pending logs for that user
-      // or we can use the `delivery.deliveryId` if we stored it (LINE doesn't return ID on push, so it's tricky).
-      // A common pattern is to just update recent logs for that userId:
-      await prisma.messageLog.updateMany({
-        where: { contact: userId, status: "sent" },
-        data: { status: "delivered" }
-      });
+      await MessageLogModel.updateMany(
+        { contact: userId, status: "sent" },
+        { $set: { status: "delivered" } }
+      );
     }
   }
 

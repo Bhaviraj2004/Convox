@@ -1,9 +1,10 @@
 import { Worker } from "bullmq";
-import prisma from "@/prisma";
 import { env } from "@/common/utils/env-config";
 import { logger } from "@/server";
 import nodemailer from "nodemailer";
-
+import { CampaignModel } from "../../models/Campaign.js";
+import { MessageLogModel } from "../../models/MessageLog.js";
+import { ContactModel } from "../../models/Contact.js";
 
 export const emailCampaignWorker = new Worker(
   "emailCampaignQueue",
@@ -12,17 +13,16 @@ export const emailCampaignWorker = new Worker(
     
     logger.info(`Starting processing for email campaign: ${campaignId}`);
 
-    const campaign = await prisma.campaign.findUnique({
-      where: { id: campaignId },
-      include: { logs: { where: { status: "pending" } } },
-    });
+    const campaign = await CampaignModel.findById(campaignId);
 
     if (!campaign) {
       logger.error(`Campaign ${campaignId} not found`);
       return;
     }
 
-    const { providerConfig, message: htmlTemplate, subject: subjectTemplate, logs } = campaign;
+    const logs = await MessageLogModel.find({ campaignId, status: "pending" });
+
+    const { providerConfig, message: htmlTemplate, subject: subjectTemplate } = campaign;
     
     // Parse SMTP config
     let smtpConfig: any = {};
@@ -46,9 +46,7 @@ export const emailCampaignWorker = new Worker(
     for (const log of logs) {
       try {
         // Fetch contact details to replace variables
-        const contact = await prisma.contact.findFirst({
-          where: { email: log.contact }
-        });
+        const contact = await ContactModel.findOne({ email: log.contact });
 
         // Simple template engine for {{firstName}} etc.
         const replaceVars = (text: string) => {
@@ -70,25 +68,16 @@ export const emailCampaignWorker = new Worker(
         });
 
         // Update log on success
-        await prisma.messageLog.update({
-          where: { id: log.id },
-          data: { status: "sent" }
-        });
+        await MessageLogModel.findByIdAndUpdate(log._id, { status: "sent" });
 
       } catch (error: any) {
         logger.error(`Failed to send email to ${log.contact}: ${error.message}`);
-        await prisma.messageLog.update({
-          where: { id: log.id },
-          data: { status: "failed", error: error.message }
-        });
+        await MessageLogModel.findByIdAndUpdate(log._id, { status: "failed", error: error.message });
       }
     }
 
     // Mark campaign as completed
-    await prisma.campaign.update({
-      where: { id: campaignId },
-      data: { status: "completed" }
-    });
+    await CampaignModel.findByIdAndUpdate(campaignId, { status: "completed" });
 
     logger.info(`Campaign ${campaignId} completed successfully.`);
   },

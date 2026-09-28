@@ -35,7 +35,7 @@ export default function Contacts() {
     const papaConfig: any = {
       header: true,
       skipEmptyLines: true,
-      complete: async (results) => {
+      complete: async (results: any) => {
         try {
           let contacts: any[] = [];
           
@@ -112,7 +112,7 @@ export default function Contacts() {
     };
 
     if (activeTab === 'upload') {
-      Papa.parse(csvFile, papaConfig);
+      if (csvFile) Papa.parse(csvFile, papaConfig);
     } else {
       // Auto-convert Google Sheet URL to CSV export format
       let finalUrl = syncUrl;
