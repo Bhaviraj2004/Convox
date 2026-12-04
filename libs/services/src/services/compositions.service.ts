@@ -1,10 +1,10 @@
-import { API_ROUTES_COMPOSER } from "../api-routes/api-routes-composer";
+import { API_ROUTES_CONVOX } from "../api-routes/api-routes-convox";
 import { API_ROUTES_STRAPI } from "../api-routes/api-routes-strapi";
 import { envServices } from "../env-config";
 import type { DocumentId } from "../types/common/base-type";
-import type { createAdditionalComposition } from "../types/composer/create-additional-composition";
-import type { QuickWriteModel } from "../types/composer/quick-write-model";
-import type { ReferenceComposition } from "../types/composer/reference-composition";
+import type { createAdditionalComposition } from "../types/convox/create-additional-composition";
+import type { QuickWriteModel } from "../types/convox/quick-write-model";
+import type { ReferenceComposition } from "../types/convox/reference-composition";
 import type {
 	Composition,
 	Form_Composition,
@@ -29,7 +29,7 @@ class CompositionsService extends BaseService<Composition, Form_Composition> {
 	): Promise<StandardResponse<{ result: string }>> {
 		try {
 			const url = new URL(
-				API_ROUTES_COMPOSER.CREATE_REFERENCE,
+				API_ROUTES_CONVOX.CREATE_REFERENCE,
 				envServices.API_GATEWAY,
 			);
 			const response = await fetch(url, {
@@ -59,7 +59,7 @@ class CompositionsService extends BaseService<Composition, Form_Composition> {
 	): Promise<StandardResponse<{ result: string }>> {
 		try {
 			const url = new URL(
-				API_ROUTES_COMPOSER.COMPOSER_QUICK_WRITE,
+				API_ROUTES_CONVOX.CONVOX_QUICK_WRITE,
 				envServices.API_GATEWAY,
 			);
 			const response = await fetch(url, {
@@ -88,7 +88,7 @@ class CompositionsService extends BaseService<Composition, Form_Composition> {
 	): Promise<StandardResponse<string>> {
 		try {
 			const url = new URL(
-				API_ROUTES_COMPOSER.COMPOSER_REGENERATE,
+				API_ROUTES_CONVOX.CONVOX_REGENERATE,
 				envServices.API_GATEWAY,
 			);
 			const rez = await fetch(url, {
@@ -145,7 +145,7 @@ class CompositionsService extends BaseService<Composition, Form_Composition> {
 
 			const host = envServices.API_GATEWAY.replace(/\/+$/, "");
 
-			const listUrl = new URL("/composer/admin/queues/api/queues", host);
+			const listUrl = new URL("/convox/admin/queues/api/queues", host);
 			listUrl.searchParams.set("activeQueue", "massSendQueue");
 			listUrl.searchParams.set("status", "latest");
 			listUrl.searchParams.set("page", page.toString());
@@ -176,7 +176,7 @@ class CompositionsService extends BaseService<Composition, Form_Composition> {
 			const result: JobCompositionRecord[] = [];
 			for (const job of jobsRaw) {
 				const logsUrl = new URL(
-					`/composer/admin/queues/api/queues/${compQueue.name}/${job.id}/logs`,
+					`/convox/admin/queues/api/queues/${compQueue.name}/${job.id}/logs`,
 					host,
 				);
 				let logsArray: any[] = [];

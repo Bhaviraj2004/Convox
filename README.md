@@ -1,13 +1,13 @@
-# Composer CRM (Standalone)
+# Convox CRM (Standalone)
 
-Composer is a comprehensive standalone CRM and bulk-messaging platform designed for WhatsApp, Instagram, and Facebook integrations. This project is structured as a **Monorepo** containing both the frontend dashboard and the backend services.
+Convox is a comprehensive standalone CRM and bulk-messaging platform designed for WhatsApp, Instagram, and Facebook integrations. This project is structured as a **Monorepo** containing both the frontend dashboard and the backend services.
 
 ## 🚀 Project Structure
 
 The project uses a monorepo architecture with the following main applications:
 
 - **`apps/frontend`**: A modern React SPA built with Vite. It features a premium, high-contrast dark theme (Outfit font) and serves as the primary user interface.
-- **`apps/composer`**: A powerful Node.js/Express backend that handles campaign scheduling, message processing, API integrations (OpenAI, Anthropic, Meta), and queue management (BullMQ & RabbitMQ).
+- **`apps/convox`**: A powerful Node.js/Express backend that handles campaign scheduling, message processing, API integrations (OpenAI, Anthropic, Meta), and queue management (BullMQ & RabbitMQ).
 
 ## ✨ Key Features & Flow
 
@@ -54,15 +54,15 @@ npm install
 ### 2. Configure Environment Variables
 Before starting the backend, make sure to configure the environment variables:
 ```bash
-cd apps/composer
+cd apps/convox
 cp .env.sample .env
 ```
 *(Edit the `.env` file and add your specific API keys, Redis ports, etc.)*
 
-### 3. Start the Backend (Composer)
+### 3. Start the Backend (Convox)
 Open a terminal in the root folder, navigate to the backend, and start the development server:
 ```bash
-cd apps/composer
+cd apps/convox
 npm run dev
 ```
 

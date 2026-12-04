@@ -69,7 +69,7 @@ function Sidebar() {
 
   return (
     <div className="sidebar">
-      <Link to="/spaces" className="logo" style={{ textDecoration: 'none', color: 'white', display: 'block' }}>Composer</Link>
+      <Link to="/spaces" className="logo" style={{ textDecoration: 'none', color: 'white', display: 'block' }}>Convox</Link>
       
       <div style={{ position: 'relative', marginTop: '16px', marginBottom: '16px' }}>
         <button 

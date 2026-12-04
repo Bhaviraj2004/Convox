@@ -22,24 +22,24 @@ const SpaceContext = createContext<SpaceContextType | undefined>(undefined);
 
 export function SpaceProvider({ children }: { children: React.ReactNode }) {
   const [spaces, setSpaces] = useState<Space[]>(() => {
-    const saved = localStorage.getItem('composer_spaces');
+    const saved = localStorage.getItem('convox_spaces');
     return saved ? JSON.parse(saved) : [];
   });
   
   const [activeSpace, setActiveSpace] = useState<Space | null>(() => {
-    const saved = localStorage.getItem('composer_active_space');
+    const saved = localStorage.getItem('convox_active_space');
     return saved ? JSON.parse(saved) : null;
   });
 
   useEffect(() => {
-    localStorage.setItem('composer_spaces', JSON.stringify(spaces));
+    localStorage.setItem('convox_spaces', JSON.stringify(spaces));
   }, [spaces]);
 
   useEffect(() => {
     if (activeSpace) {
-      localStorage.setItem('composer_active_space', JSON.stringify(activeSpace));
+      localStorage.setItem('convox_active_space', JSON.stringify(activeSpace));
     } else {
-      localStorage.removeItem('composer_active_space');
+      localStorage.removeItem('convox_active_space');
     }
   }, [activeSpace]);
 

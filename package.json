@@ -1,1 +1,1 @@
-{ "name": "composer-standalone", "version": "1.0.0", "private": true, "workspaces": ["apps/*", "libs/*"] }
+{ "name": "convox-standalone", "version": "1.0.0", "private": true, "workspaces": ["apps/*", "libs/*"] }

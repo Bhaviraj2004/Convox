@@ -7,7 +7,6 @@ import { activityLogsService } from '../activity-logs.service';
 import { campaignCategoriesService } from '../campaign-categories.service';
 import { campaignsService } from '../campaigns.service';
 import { channelsService } from '../channels.service';
-import { composerService } from '../composer/composer.service';
 import { compositionItemsService } from '../composition-items.service';
 import { compositionScheduledsService } from '../composition-scheduleds.service';
 import { compositionsService } from '../compositions.service';
@@ -21,6 +20,7 @@ import { contactSalutationsService } from '../contact-salutations.service';
 import { contactsService } from '../contacts.service';
 import { contactTitlesService } from '../contact-titles.service';
 import { contactTypesService } from '../contact-types.service';
+import { convoxService } from '../convox/convox.service';
 import { dalService } from '../dal/dal.service';
 import { departmentsService } from '../departments.service';
 import { donationSubscriptionsService } from '../donation-subscriptions.service';
@@ -177,14 +177,14 @@ const baseServices: Record<BaseServiceName, BaseService<unknown, unknown>> = {
 };
 
 const CUSTOM_SERVICE_NAMES = [
-  'composerService',
+  'convoxService',
   'dalService',
 ] as const;
 
 export type CustomServiceName = (typeof CUSTOM_SERVICE_NAMES)[number];
 
 const customServices = {
-  composerService,
+  convoxService,
   dalService,
 } as const;
 
@@ -196,7 +196,6 @@ const SERVICE_NAMES = [
   'campaignCategoriesService',
   'campaignsService',
   'channelsService',
-  'composerService',
   'compositionItemsService',
   'compositionScheduledsService',
   'compositionsService',
@@ -210,6 +209,7 @@ const SERVICE_NAMES = [
   'contactsService',
   'contactTitlesService',
   'contactTypesService',
+  'convoxService',
   'dalService',
   'departmentsService',
   'donationSubscriptionsService',

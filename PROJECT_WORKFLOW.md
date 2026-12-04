@@ -1,6 +1,6 @@
-# 🚀 Composer CRM - Complete Project Workflow & Guide
+# 🚀 Convox CRM - Complete Project Workflow & Guide
 
-Namaste! Ye file aapko iss project (Composer CRM) ka poora flow, features aur modules ke baare mein simple language mein samjhayegi. Ise padhkar aapko idea lag jayega ki kya cheez kaise kaam kar rahi hai aur isko use karne ke liye kya zaroorat padegi.
+Namaste! Ye file aapko iss project (Convox CRM) ka poora flow, features aur modules ke baare mein simple language mein samjhayegi. Ise padhkar aapko idea lag jayega ki kya cheez kaise kaam kar rahi hai aur isko use karne ke liye kya zaroorat padegi.
 
 ---
 
@@ -10,7 +10,7 @@ Ye ek **Monorepo** project hai (yani frontend aur backend dono ek hi jagah par h
 Isme 2 main folders (apps) hain:
 
 1. **`apps/frontend`**: Ye aapka UI/Dashboard hai. React aur Vite se bana hai. Jab aap website open karte ho toh yahi frontend dikhta hai. Isme saare pages (Dashboard, Campaign, History, Settings) shamil hain. CSV files read karne ke liye isme PapaParse jaisi library use hui hai.
-2. **`apps/composer`**: Ye aapka Backend (Node.js/Express) hai. Ye module saara main kaam karta hai jaise messages bhejna, API calls karna (OpenAI, Meta), aur messages ki queue lagana (RabbitMQ & Redis ke through) taki aapka system crash na ho.
+2. **`apps/convox`**: Ye aapka Backend (Node.js/Express) hai. Ye module saara main kaam karta hai jaise messages bhejna, API calls karna (OpenAI, Meta), aur messages ki queue lagana (RabbitMQ & Redis ke through) taki aapka system crash na ho.
 
 ---
 
@@ -106,7 +106,7 @@ Yahan alag-alag platforms (WhatsApp, Facebook, Instagram, Line, Email, SMS) par 
 
 ## 🔑 Credentials Required (Kya Credentials Chahiye Use Karne Ke Liye?)
 
-System chalane ke liye aur messages bhejne ke liye aapko kuch keys aur server details chahiye hongi. Ye sab aapko `apps/composer/.env` file mein daalni hongi:
+System chalane ke liye aur messages bhejne ke liye aapko kuch keys aur server details chahiye hongi. Ye sab aapko `apps/convox/.env` file mein daalni hongi:
 
 1. **Meta (Facebook/Instagram/WhatsApp) Credentials:** 
    - Messages bhejne ke liye aapko Meta Developer portal se Access Tokens chahiye honge jisse system authorized tarike se message bhej paye.
@@ -116,29 +116,29 @@ System chalane ke liye aur messages bhejne ke liye aapko kuch keys aur server de
      - **AI Message Generation (Copywriting):** Campaign (WhatsApp, Email, FB, SMS) ka content, offer text ya subject line AI se automatically likhwane ke liye.
      - **Auto-Responder / Chatbot:** Agar koi user aapke WhatsApp ya FB message par reply karta hai, toh AI backend mein uske message ko samajhkar ek smart auto-reply dene ke kaam aata hai.
      - **Tone & Translation:** Aapke likhe huye message ki language ko aur professional (ya casual) banane, aur use dusri bhasha mein translate karne ke liye.
-   - **Keys:** `COMPOSER_OPENAI_API_KEY` (ChatGPT ke liye) aur `COMPOSER_ANTHROPIC_KEY` (Claude AI ke liye).
+   - **Keys:** `CONVOX_OPENAI_API_KEY` (ChatGPT ke liye) aur `CONVOX_ANTHROPIC_KEY` (Claude AI ke liye).
 3. **Database & Queues (Background processing ke liye):**
-   - `COMPOSER_REDIS_PORT` (default 6379) aur `COMPOSER_REDIS_HOST`: Redis server details (messages ko queue mein rakhne ke liye BullMQ ke sath use hota hai).
+   - `CONVOX_REDIS_PORT` (default 6379) aur `CONVOX_REDIS_HOST`: Redis server details (messages ko queue mein rakhne ke liye BullMQ ke sath use hota hai).
    - `RABBITMQ_URL`: RabbitMQ ka URL messaging queue aur load manage karne ke liye.
-   - `STRAPI_URL` & `COMPOSER_STRAPI_API_TOKEN`: CMS se data connect karne ke liye.
+   - `STRAPI_URL` & `CONVOX_STRAPI_API_TOKEN`: CMS se data connect karne ke liye.
 4. **Email/SMTP Credentials:**
-   - Emails bhejne ke liye (notifications): `COMPOSER_SMTP_HOST`, `PORT`, `USER`, aur `PASS`.
+   - Emails bhejne ke liye (notifications): `CONVOX_SMTP_HOST`, `PORT`, `USER`, aur `PASS`.
 5. **Basic System Variables:**
-   - `COMPOSER_PORT` (e.g., 3020)
-   - `COMPOSER_HOST` (e.g., localhost)
-   - `COMPOSER_CORS_ORIGIN` (Frontend ko API access dene ke liye)
+   - `CONVOX_PORT` (e.g., 3020)
+   - `CONVOX_HOST` (e.g., localhost)
+   - `CONVOX_CORS_ORIGIN` (Frontend ko API access dene ke liye)
 
 ---
 
 ## 💻 System Kaise Start Karein? (How to Run Locally?)
 
-1. **Install Dependencies:** Sabse pehle project ke main folder (`composer-standalone`) mein terminal open karein aur run karein:
+1. **Install Dependencies:** Sabse pehle project ke main folder (`convox-standalone`) mein terminal open karein aur run karein:
    ```bash
    npm install
    ```
 
 2. **Backend Start Karein:** 
-   - Terminal mein type karein: `cd apps/composer`
+   - Terminal mein type karein: `cd apps/convox`
    - `.env.sample` ko copy karke `.env` banayein aur apni details daalein.
    - Run karein: `npm run dev`
 

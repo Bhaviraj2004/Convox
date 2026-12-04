@@ -181,7 +181,7 @@ export default function SMSCreateCampaignPage() {
                     </div>
                     <div className="form-group">
                       <label>Sender Phone Number (or Brand Name)</label>
-                      <input type="text" value={vonageFrom} onChange={e => setVonageFrom(e.target.value)} className="form-control" placeholder="e.g. Composer" />
+                      <input type="text" value={vonageFrom} onChange={e => setVonageFrom(e.target.value)} className="form-control" placeholder="e.g. Convox" />
                     </div>
                   </div>
                 )}
