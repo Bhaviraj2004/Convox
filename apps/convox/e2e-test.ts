@@ -6,18 +6,18 @@ async function runTests() {
   try {
     const health = await fetch("http://localhost:3020/api/healthCheck");
     if (!health.ok) throw new Error("Health check failed");
-    console.log("✅ Health Check Passed");
+    console.log("PASS: Health Check Passed");
   } catch (err) {
-    console.error("❌ Health Check Failed:", err);
+    console.error("FAIL: Health Check Failed:", err);
   }
 
   // 2. Fetch campaigns
   try {
     const campaigns = await fetch("http://localhost:3020/api/campaigns");
     if (!campaigns.ok) throw new Error("Fetch campaigns failed");
-    console.log("✅ Fetch Campaigns Passed");
+    console.log("PASS: Fetch Campaigns Passed");
   } catch (err) {
-    console.error("❌ Fetch Campaigns Failed:", err);
+    console.error("FAIL: Fetch Campaigns Failed:", err);
   }
 
   console.log("E2E Tests Completed.");

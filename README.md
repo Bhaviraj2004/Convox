@@ -2,14 +2,14 @@
 
 Convox is a comprehensive standalone CRM and bulk-messaging platform designed for WhatsApp, Instagram, and Facebook integrations. This project is structured as a **Monorepo** containing both the frontend dashboard and the backend services.
 
-## 🚀 Project Structure
+## Project Structure
 
 The project uses a monorepo architecture with the following main applications:
 
 - **`apps/frontend`**: A modern React SPA built with Vite. It features a premium, high-contrast dark theme (Outfit font) and serves as the primary user interface.
 - **`apps/convox`**: A powerful Node.js/Express backend that handles campaign scheduling, message processing, API integrations (OpenAI, Anthropic, Meta), and queue management (BullMQ & RabbitMQ).
 
-## ✨ Key Features & Flow
+## Key Features & Flow
 
 ### 1. Workspaces (Spaces)
 **Flow**: Before a user can interact with the dashboard or create campaigns, they must create or select a **Space** (Workspace). 
@@ -39,7 +39,7 @@ The project uses a monorepo architecture with the following main applications:
 - **Meta Integrations**: Manage Facebook/Instagram/WhatsApp Access Tokens and Admin IDs.
 - **Email / SMTP**: Configure custom SMTP hosts for email campaigns and notifications.
 
-## 🛠️ How to Run the Project Locally
+## How to Run the Project Locally
 
 ### Prerequisites
 - Node.js (v18+)

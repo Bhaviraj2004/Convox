@@ -82,7 +82,7 @@ export default function LINECreateCampaignPage() {
     <div className="animate-fade-in" style={{ maxWidth: '1200px' }}>
       <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '8px' }}>
         <MessageSquare size={32} color="#06C755" />
-        <h1 style={{ margin: 0 }}>Create LINE Campaign 🇯🇵</h1>
+        <h1 style={{ margin: 0 }}>Create LINE Campaign</h1>
       </div>
       <p className="subtitle" style={{ marginBottom: '32px' }}>
         Reach your audience via LINE Official Account with Broadcast, Multicast, or Narrowcast APIs.
@@ -176,7 +176,7 @@ export default function LINECreateCampaignPage() {
                     onChange={e => setMessage(e.target.value)} 
                     className="form-control" 
                     rows={4}
-                    placeholder="こんにちは {{firstName}}！ (Hello {{firstName}}!)" 
+                    placeholder="Hello {{firstName}}!" 
                   />
                   <small style={{ color: 'var(--text-tertiary)', display: 'block', marginTop: '8px' }}>
                     Note: Using {'{{firstName}}'} forces the campaign into Push (1-by-1) mode automatically.
